@@ -92,8 +92,10 @@
       drawHand(seconds * 6, 150 * scale, 3 * scale, "#d00", size);
 
       // Greeting, with the name taken from the URL: clock.html?name=Anna
-      const name = new URLSearchParams(location.search).get("name") ?? "friend";
+      const rawName = new URLSearchParams(location.search).get("name") ?? "friend";
+      const name = rawName.slice(0, 50);
       const time = String(now.getHours()).padStart(2, "0") + ":" + String(minutes).padStart(2, "0");
+      // textContent (not innerHTML) so the reflected value is never parsed as HTML
       msg.textContent = "Hello " + name + ", it is " + time;
     }
 
