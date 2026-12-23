@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clock</title>
+  <style>
+    body {
+      background: #eee;
+      font-family: Arial;
+    }
+
+    canvas {
+      display: block;
+      margin: 40px auto;
+      width: 400px;
+      max-width: 100%;
+      height: auto;
+    }
+
+    #msg {
+      color: #545454;
+      font-size: 10px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="clock" width="400" height="400" role="img" aria-label="Analogue clock showing the current time"></canvas>
+  <div id="msg"></div>
+
+  <script>
+    const canvas = document.getElementById("clock");
+    const ctx = canvas.getContext("2d");
+    const msg = document.getElementById("msg");
+
+    // Size the backing store to the displayed size times devicePixelRatio
+    // so the drawing stays crisp on high-DPI screens and narrow viewports.
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+
+    function drawHand(angle, length, width, color, size) {
+      ctx.save();
+      ctx.translate(size / 2, size / 2);
+      ctx.rotate(angle * Math.PI / 180);
+      ctx.fillStyle = color;
+      ctx.fillRect(-width / 2, -length, width, length + size * 0.05);
+      ctx.restore();
+    }
+
+    function draw() {
+      const now = new Date();
+      const seconds = now.getSeconds();
+      const minutes = now.getMinutes();
+      const hours = now.getHours() % 12;
+      const size = canvas.clientWidth;
+      const scale = size / 400;
+
+      // Clock face
+      ctx.clearRect(0, 0, size, size);
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, size * 0.475, 0, 7);
+      ctx.fillStyle = "#fff";
+      ctx.fill();
+      ctx.lineWidth = 8 * scale;
+      ctx.stroke();
+
+      // Minute and hour marks
+      for (let i = 0; i < 60; i++) {
+        ctx.save();
+        ctx.translate(size / 2, size / 2);
+        ctx.rotate(i * Math.PI / 30);
+        ctx.fillStyle = "#000";
+        if (i % 5 === 0) {
+          ctx.fillRect(-3 * scale, -size * 0.4625, 6 * scale, 30 * scale);
+        } else {
+          ctx.fillRect(-1 * scale, -size * 0.4625, 2 * scale, 10 * scale);
+        }
+        ctx.restore();
+      }
+
+      // Hands
+      drawHand(hours * 30 + minutes / 2, 110 * scale, 12 * scale, "#000", size);
+      drawHand(minutes * 6, 160 * scale, 8 * scale, "#000", size);
+      drawHand(seconds * 6, 150 * scale, 3 * scale, "#d00", size);
+
+      // Greeting, with the name taken from the URL: clock.html?name=Anna
+      const name = new URLSearchParams(location.search).get("name") ?? "friend";
+      const time = String(now.getHours()).padStart(2, "0") + ":" + String(minutes).padStart(2, "0");
+      msg.textContent = "Hello " + name + ", it is " + time;
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    setInterval(draw, 1000);
+  </script>
+</body>
+</html>
